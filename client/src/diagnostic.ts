@@ -8,12 +8,13 @@ export function validateSkillWorkspace(workspace: SkillWorkspace, collection: vs
         
     // Check for main() function in entry file
     if (!workspace.entryFile.content.includes('fn main()')) {
-        const diagnostic = new vscode.Diagnostic(
-            new vscode.Range(0, 0, 0, 0),
-            'Entry file must contain a main() function',
-            vscode.DiagnosticSeverity.Error
-        );
-        diagnostics.push(diagnostic);
+        diagnostics.push({
+            message: 'Entry file must contain a main() function',
+            severity: vscode.DiagnosticSeverity.Error,
+            range: new vscode.Range(0, 0, 0, 0),
+            source: 'avi-skill',
+            code: 'avi.missingMainFunction'
+        });
     }
   
     // Validate intent handlers
@@ -26,7 +27,8 @@ export function validateSkillWorkspace(workspace: SkillWorkspace, collection: vs
                 message: `Intent ${intent.name} has no handler function (expected ${handlerName})`,
                 severity: vscode.DiagnosticSeverity.Warning,
                 range: new vscode.Range(0, 0, 0, 0),
-                source: 'avi-skill'
+                source: 'avi-skill',
+                code: 'avi.missingIntentHandler'
             } as vscode.Diagnostic);
         }
     }
@@ -34,23 +36,24 @@ export function validateSkillWorkspace(workspace: SkillWorkspace, collection: vs
     // Validate entity references in intents
     for (const intent of workspace.intents) {
         for (const utterance of intent.utterances) {
-        const entityMatches = utterance.match(/\[(\w+)\]/g);
+            const entityMatches = utterance.match(/\[(\w+)\]/g);
       
-        if (entityMatches) {
-            for (const match of entityMatches) {
-            const entityName = match.slice(1, -1);
-            const entityExists = workspace.entities.some(e => e.name === entityName);
+            if (entityMatches) {
+                for (const match of entityMatches) {
+                    const entityName = match.slice(1, -1);
+                    const entityExists = workspace.entities.some(e => e.name === entityName);
           
-            if (!entityExists) {
-                diagnostics.push({
-                    message: `Entity '${entityName}' referenced but not defined`,
-                    severity: vscode.DiagnosticSeverity.Error,
-                    range: new vscode.Range(0, 0, 0, 0),
-                    source: 'avi-skill'
-                } as vscode.Diagnostic);
-              }
+                    if (!entityExists) {
+                        diagnostics.push({
+                            message: `Entity '${entityName}' referenced but not defined`,
+                            severity: vscode.DiagnosticSeverity.Error,
+                            range: new vscode.Range(0, 0, 0, 0),
+                            source: 'avi-skill',
+                            code: 'avi.undefinedEntity'
+                        } as vscode.Diagnostic);
+                    }
+                }
             }
-        }
         }
     }
   
@@ -59,20 +62,21 @@ export function validateSkillWorkspace(workspace: SkillWorkspace, collection: vs
         const allKeys = new Set<string>();
     
         for (const langFile of workspace.responses) {
-        Object.keys(langFile.lang).forEach(key => allKeys.add(key));
+            Object.keys(langFile.lang).forEach(key => allKeys.add(key));
         }
 
         for (const key of allKeys) {
-        const missingIn = workspace.responses.filter(lf => !lf.lang[key]);
+            const missingIn = workspace.responses.filter(lf => !lf.lang[key]);
       
-        if (missingIn.length > 0) {
-            diagnostics.push({
-            message: `Locale key '${key}' missing in: ${missingIn.map(lf => lf.code).join(', ')}`,
-            severity: vscode.DiagnosticSeverity.Warning,
-                range: new vscode.Range(0, 0, 0, 0),
-                source: 'avi-skill'
-            } as vscode.Diagnostic);
-        }
+            if (missingIn.length > 0) {
+                diagnostics.push({
+                    message: `Locale key '${key}' missing in: ${missingIn.map(lf => lf.code).join(', ')}`,
+                    severity: vscode.DiagnosticSeverity.Warning,
+                    range: new vscode.Range(0, 0, 0, 0),
+                    source: 'avi-skill',
+                    code: 'avi.missingLocaleKey'
+                } as vscode.Diagnostic);
+            }
         }
     }
 

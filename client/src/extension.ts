@@ -16,6 +16,7 @@ import { SymbolResolver } from './symbol';
 import { registerCommands } from './commands';
 import { AviDefinitionProvider } from './definition';
 import { validateSkillWorkspace } from './diagnostic';
+import { AviCodeActionProvider } from './codeprovider';
 
 let client: LanguageClient;
 let currentWorkspace: SkillWorkspace | null = null;
@@ -136,6 +137,19 @@ export async function activate(context: vscode.ExtensionContext) {
   });
 
   context.subscriptions.push(watcher);
+
+  context.subscriptions.push(
+  vscode.languages.registerCodeActionsProvider(
+    { language: "avi" },
+    new AviCodeActionProvider(),
+    {
+      providedCodeActionKinds: [
+        vscode.CodeActionKind.QuickFix
+      ]
+    }
+  )
+);
+
 }
 
 // ============================================================================

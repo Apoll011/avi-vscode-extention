@@ -65,7 +65,7 @@
         "*.intent": "yaml",
         "*.entity": "yaml",
         "settings.config": "yaml",
-        "const.const": "yaml"
+        "const.config": "yaml"
       }
     },
     "commands": [
